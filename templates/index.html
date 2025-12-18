@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viral Post Generator 🚀</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- RESET & LAYOUT --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Instagram-like Sunset Gradient */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        /* --- GLASS CONTAINER --- */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px; /* Slimmer look for mobile feel */
+            animation: fadeIn 0.8s ease-out;
+            max-height: 90vh;
+            overflow-y: auto; /* Scroll if content is too tall */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            background: -webkit-linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        /* --- FORM ELEMENTS --- */
+        label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 15px;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input[type="file"], select {
+            width: 100%;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input[type="file"]:hover, select:hover {
+            border-color: #764ba2;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        /* --- RESULTS SECTION --- */
+        .preview-box {
+            position: relative;
+            margin-top: 25px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 0;
+            text-decoration: none;
+            color: #ff4757;
+            font-weight: bold;
+            background: #ffebee;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #ff4757;
+            color: white;
+        }
+
+        .preview-img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .caption-result {
+            background: #f0f3ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #333;
+            line-height: 1.6;
+            border-left: 4px solid #764ba2;
+        }
+
+        /* --- ERROR BOX --- */
+        .error-box {
+            background: #ffe6e6; color: #d63031; 
+            padding: 12px; border-radius: 8px; 
+            text-align: center; margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🚀 Viral Post Gen</h1>
+
+        {% if error %}
+            <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        {% if not uploaded_image %}
+        <form method="POST" enctype="multipart/form-data">
+            
+            <label>1. Upload Photo</label>
+            <input type="file" name="file" accept="image/*">
+
+            <label>2. Platform</label>
+            <select name="platform">
+                <option value="Instagram">Instagram 📸</option>
+                <option value="LinkedIn">LinkedIn 💼</option>
+                <option value="Twitter">Twitter / X 🐦</option>
+                <option value="TikTok">TikTok Caption 🎵</option>
+                <option value="Thread">Thread</option>
+            </select>
+
+            <label>3. Vibe / Tone</label>
+            <select name="tone">
+                <option value="Professional">Professional 👔</option>
+                <option value="Funny">Funny & Witty 😂</option>
+                <option value="Inspirational">Inspirational ✨</option>
+                <option value="Sarcastic">Sarcastic / Edgy 🙄</option>
+                <option value="Casual">Casual & Friendly 👋</option>
+                <option value="Sad">Sad</option>
+            </select>
+
+            <button type="submit">✨ Generate Magic</button>
+        </form>
+        {% endif %}
+
+        {% if uploaded_image %}
+            <div class="preview-box">
+                <a href="{{ url_for('clear') }}" class="close-btn">× New Post</a>
+                
+                <h3 style="margin-bottom: 15px; color:#444;">Your Result:</h3>
+                
+                <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" class="preview-img">
+                
+                <div id="raw" style="display:none">{{ result }}</div>
+                <div class="caption-result" id="output"></div>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        const raw = document.getElementById('raw');
+        if(raw) {
+            document.getElementById('output').innerHTML = marked.parse(raw.textContent);
+        }
+    </script>
+
+</body>
+</html>
